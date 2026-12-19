@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Writes policy/quine-store.mobileconfig: a macOS profile with Chrome
-policy that lets Chrome install extensions from this store, and installs
-every extension in extensions/ (normal_installed: Chrome keeps it updated;
-you can turn it off, not remove it).
+policy that lets Chrome install extensions from this store (its page's
+Install links), and installs the ones marked `installed` in
+extensions.txt (normal_installed: Chrome keeps them updated; they can be
+turned off, not removed).
 
     tools/profile.py
 
-Run it after adding an extension, and reinstall the profile: its fixed
-identifiers make the new one replace the old.
+Run it after changing what's `installed`, and reinstall the profile: its
+fixed identifiers make the new one replace the old.
 """
 import pathlib
 import plistlib
@@ -17,10 +18,17 @@ here = pathlib.Path(__file__).resolve().parent.parent
 store = "https://git.quineglobal.com/quine-global/quine-store.git"
 source = store + "/*"
 
+marked = [
+    line.split()[0]
+    for line in (here / "extensions.txt").read_text().splitlines()
+    if line.strip() and not line.startswith("#") and "installed" in line.split()[3:]
+]
 installed = {}
-for update in sorted(here.glob("extensions/*/update.xml")):
+for name in marked:
+    update = here / "extensions" / name / "update.xml"
+    if not update.exists():
+        raise SystemExit(f"{name} is marked installed but not published yet")
     appid = re.search(r"appid='([a-p]{32})'", update.read_text()).group(1)
-    name = update.parent.name
     installed[appid] = {
         "installation_mode": "normal_installed",
         "update_url": f"{store}/tree/extensions/{name}/update.xml?raw=true",
@@ -43,8 +51,8 @@ profile = {
     "PayloadDisplayName": "Quine store for Chrome",
     "PayloadDescription": (
         "Lets Chrome install extensions from Quine's store "
-        "(git.quineglobal.com/quine-global/quine-store), and installs its "
-        f"extensions: {', '.join(sorted(p.parent.name for p in here.glob('extensions/*/update.xml')))}."
+        "(git.quineglobal.com/quine-global/quine-store), and installs "
+        + (", ".join(marked) or "none of them") + "."
     ),
     "PayloadOrganization": "Quine",
     "PayloadScope": "System",

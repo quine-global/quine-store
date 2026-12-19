@@ -6,32 +6,26 @@ things: the extensions, served from
 [git.quineglobal.com](https://git.quineglobal.com/quine-global/quine-store.git),
 and a macOS profile that gives Chrome that policy.
 
-## Install (macOS)
-
-See [INSTALL.md](INSTALL.md).
-
-The profile lets Chrome install from
-`https://git.quineglobal.com/quine-global/quine-store.git/*`, and installs
-each extension here as `normal_installed`: Chrome keeps it updated, and it
-can be turned off but not removed. Removing the profile removes both.
-
-Whether Chrome honours this from a profile installed by hand, rather than
-one pushed by MDM, is what we're testing first. If `chrome://policy` shows
-the policies but nothing installs, that's the reason.
-
-## Extensions
-
-Browse them here, on this page
-([git.quineglobal.com/quine-global/quine-store.git/about](https://git.quineglobal.com/quine-global/quine-store.git/about)):
-with the profile installed, **Install** adds one (Chrome asks first).
-Chrome itself can't search or list a store other than its own.
+## The store
 
 | Extension | What it does | Install | Source |
 |---|---|---|---|
 | Signed Userscripts (`qglobal`) | Mounts URLs of userscripts signed by authorities you trust | [Install](https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/qglobal.crx?raw=true) | [quine-global/qglobal](https://forge.in.quineglobal.com/quine-global/qglobal) |
 
-Each is `extensions/<name>/<name>.crx` plus its `update.xml`, which Chrome
-polls for a newer version.
+**Install** works once the profile is in place ([INSTALL.md](INSTALL.md));
+Chrome asks before adding it. This page is the store: Chrome itself can't
+search or list one other than its own. Its address, for a bookmark:
+[git.quineglobal.com/quine-global/quine-store.git/about](https://git.quineglobal.com/quine-global/quine-store.git/about).
+
+## How it works
+
+Each extension is `extensions/<name>/<name>.crx` plus its `update.xml`,
+which Chrome polls for a newer version. The profile lets Chrome install
+from `https://git.quineglobal.com/quine-global/quine-store.git/*`, so
+the links above work, and installs the extensions marked `installed` in
+[`extensions.txt`](extensions.txt) without asking (Chrome keeps them
+updated; they can be turned off but not removed). Removing the profile
+removes those.
 
 ## Publishing a version
 
@@ -48,8 +42,10 @@ workflow** skips the wait.
 2. Its line in `extensions.txt`, and the key as the secret `CRX_KEY_<NAME>`
    (upper case, `-` as `_`) here, plus its `env` line in
    `.forgejo/workflows/publish.yml`.
-3. After the first publish: `tools/profile.py`, commit, and reinstall the
-   profile, so Chrome installs it.
+3. Its row in the table above, linking to its `.crx`.
+4. To have the profile install it without asking: `installed` on its line
+   in `extensions.txt`, then (after its first publish) `tools/profile.py`,
+   commit, and reinstall the profile.
 
 By hand, without CI: `tools/pack.sh <name> <checkout> <key.pem>`.
 `tools/crx3.py` is the packer (CRX3, standard library and openssl);

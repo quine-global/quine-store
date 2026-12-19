@@ -39,7 +39,7 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>Lets Chrome install extensions from Quine's store (git.quineglobal.com/quine-global/quine-store), and installs its extensions: qglobal.</string>
+	<string>Lets Chrome install extensions from Quine's store (git.quineglobal.com/quine-global/quine-store), and installs qglobal.</string>
 	<key>PayloadDisplayName</key>
 	<string>Quine store for Chrome</string>
 	<key>PayloadIdentifier</key>

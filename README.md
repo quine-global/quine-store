@@ -21,9 +21,14 @@ the policies but nothing installs, that's the reason.
 
 ## Extensions
 
-| Name | ID | Source |
-|---|---|---|
-| `qglobal` (Signed Userscripts) | `iahboniflcglljmpodbkhhjpgkmpekho` | [quine-global/qglobal](https://forge.in.quineglobal.com/quine-global/qglobal) |
+Browse them here, on this page
+([git.quineglobal.com/quine-global/quine-store.git/about](https://git.quineglobal.com/quine-global/quine-store.git/about)):
+with the profile installed, **Install** adds one (Chrome asks first).
+Chrome itself can't search or list a store other than its own.
+
+| Extension | What it does | Install | Source |
+|---|---|---|---|
+| Signed Userscripts (`qglobal`) | Mounts URLs of userscripts signed by authorities you trust | [Install](https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/qglobal.crx?raw=true) | [quine-global/qglobal](https://forge.in.quineglobal.com/quine-global/qglobal) |
 
 Each is `extensions/<name>/<name>.crx` plus its `update.xml`, which Chrome
 polls for a newer version.

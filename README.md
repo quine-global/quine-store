@@ -17,6 +17,17 @@ Chrome asks before adding it. This page is the store: Chrome itself can't
 search or list one other than its own. Its address, for a bookmark:
 [git.quineglobal.com/quine-global/quine-store.git/about](https://git.quineglobal.com/quine-global/quine-store.git/about).
 
+## In Q-Roam
+
+[Q-Roam](https://forge.in.quineglobal.com/Cold-Air-Networks/chromium-fork)
+needs no profile: trust this store in `chrome://extensions` → **Sources** →
+**Trust a source…**, with its store manifest's address:
+
+    https://git.quineglobal.com/quine-global/quine-store.git/tree/store.json?raw=true
+
+([`store.json`](store.json): its name, description and the prefix its
+files live under.)
+
 ## How it works
 
 Each extension is `extensions/<name>/<name>.crx` plus its `update.xml`,

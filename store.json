@@ -1,0 +1,7 @@
+{
+  "format": "extension-store/v1",
+  "name": "Quine store",
+  "description": "Quine's Chrome extensions, packed and signed by this repo's CI from their source repos on the forge.",
+  "homepage": "https://git.quineglobal.com/quine-global/quine-store.git/about",
+  "prefix": "https://git.quineglobal.com/quine-global/quine-store.git/"
+}

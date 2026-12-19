@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>ExtensionInstallSources</key>
+			<array>
+				<string>https://git.quineglobal.com/quine-global/quine-store.git/*</string>
+			</array>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>*</key>
+				<dict>
+					<key>install_sources</key>
+					<array>
+						<string>https://git.quineglobal.com/quine-global/quine-store.git/*</string>
+					</array>
+				</dict>
+				<key>iahboniflcglljmpodbkhhjpgkmpekho</key>
+				<dict>
+					<key>installation_mode</key>
+					<string>normal_installed</string>
+					<key>update_url</key>
+					<string>https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/update.xml?raw=true</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Chrome: Quine store</string>
+			<key>PayloadIdentifier</key>
+			<string>com.quineglobal.store.chrome</string>
+			<key>PayloadType</key>
+			<string>com.google.Chrome</string>
+			<key>PayloadUUID</key>
+			<string>6B0E3A52-8C1F-4F0B-9A55-2D7C4E1A9F01</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Lets Chrome install extensions from Quine's store (git.quineglobal.com/quine-global/quine-store), and installs its extensions: qglobal.</string>
+	<key>PayloadDisplayName</key>
+	<string>Quine store for Chrome</string>
+	<key>PayloadIdentifier</key>
+	<string>com.quineglobal.store</string>
+	<key>PayloadOrganization</key>
+	<string>Quine</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>6B0E3A52-8C1F-4F0B-9A55-2D7C4E1A9F00</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

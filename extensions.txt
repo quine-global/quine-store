@@ -1,0 +1,5 @@
+# The store's extensions: <name> <source repo> <branch>. tools/publish.sh
+# packs a new version whenever the branch's manifest.json has a higher
+# "version" than extensions/<name>/update.xml. Each needs its signing key
+# as the CRX_KEY_<NAME> secret.
+qglobal https://forge.in.quineglobal.com/quine-global/qglobal.git main

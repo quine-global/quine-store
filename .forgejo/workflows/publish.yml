@@ -1,0 +1,46 @@
+# Packs and commits a new version of each extension in extensions.txt whose
+# source has a higher manifest.json "version" than the store's
+# (tools/publish.sh). Hourly, by hand, and when the list or the tools change.
+name: Publish
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [extensions.txt, 'tools/**', .forgejo/workflows/publish.yml]
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish new versions
+        env:
+          TOKEN: ${{ github.token }}
+          # One per extension: its signing key, the PEM (README, Keys).
+          CRX_KEY_QGLOBAL: ${{ secrets.CRX_KEY_QGLOBAL }}
+        run: |
+          set -euo pipefail
+          # The automatic token may push to this repository.
+          auth="${GITHUB_SERVER_URL%%://*}://x-access-token:${TOKEN}@${GITHUB_SERVER_URL#*://}"
+          git clone -q "$auth/$GITHUB_REPOSITORY.git" store
+          cd store
+          status=0
+          SOURCE_URL=$GITHUB_SERVER_URL tools/publish.sh | tee ../published.txt || status=$?
+          {
+            echo '### Publish'
+            echo '```'
+            cat ../published.txt
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          if [ -n "$(git status --porcelain extensions)" ]; then
+            git add extensions
+            git -c user.name='quine-store' -c user.email='quine-store@forge.in.quineglobal.com' \
+              commit -q -m "Publish $(grep -E '^[a-z0-9-]+ [0-9.]+, id' ../published.txt | cut -d, -f1 | paste -sd, - | sed 's/,/, /g')"
+            git push -q origin HEAD:main
+          fi
+          exit $status

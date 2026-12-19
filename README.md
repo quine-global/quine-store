@@ -30,16 +30,27 @@ polls for a newer version.
 
 ## Publishing a version
 
-1. Bump `version` in the extension's `manifest.json` (Chrome only updates
-   to a higher one).
-2. `tools/pack.sh <name> <extension checkout> <key.pem>`: packs it with
-   Chrome's own packer and writes its `update.xml`.
-3. For a new extension: `tools/profile.py`, and reinstall the profile.
-4. Commit and push. git.quineglobal.com serves the default branch within
-   a minute or so, and Chrome picks the update up on its next check
-   (every few hours; **Update** in `chrome://extensions` forces it).
+Bump `version` in the extension's `manifest.json` and push it to the
+branch in [`extensions.txt`](extensions.txt). Within the hour, the
+**Publish** workflow packs and signs it (`tools/publish.sh`), commits
+`extensions/<name>/`, and git.quineglobal.com serves it a minute or so
+later. Chrome picks it up on its next update check (every few hours;
+**Update** in `chrome://extensions` forces it). **Actions → Publish → Run
+workflow** skips the wait.
+
+**A new extension:**
+1. A key: `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out <name>.pem`.
+2. Its line in `extensions.txt`, and the key as the secret `CRX_KEY_<NAME>`
+   (upper case, `-` as `_`) here, plus its `env` line in
+   `.forgejo/workflows/publish.yml`.
+3. After the first publish: `tools/profile.py`, commit, and reinstall the
+   profile, so Chrome installs it.
+
+By hand, without CI: `tools/pack.sh <name> <checkout> <key.pem>`.
+`tools/crx3.py` is the packer (CRX3, standard library and openssl);
+`crx3.py verify <file>` checks a `.crx` and prints its ID.
 
 **Keys:** each extension's signing key fixes its ID: lose it and the next
-version is a different extension. They're kept out of this repo (it's
-public); qglobal's is in `~/.config/quine-store/qglobal.pem` on the Mac
-that made it.
+version is a different extension. They live only in this repo's secrets
+and a backup, never in the repo (it's public). qglobal's backup is
+`~/.config/quine-store/qglobal.pem` on the Mac that made it.

@@ -13,13 +13,17 @@
 4. `chrome://extensions`: the store's extensions appear, installed by your
    organization (**Update** there if they don't). For GlobalOS, open
    **Details** and turn on **Allow User Scripts**.
-5. Firefox (140 or later): restart it. `about:policies` should list
-   `ExtensionSettings`, and the store's Firefox extensions appear in
-   `about:addons`. For GlobalOS, click its toolbar icon, then **Allow
-   user scripts…**.
+5. Firefox: the store is for **Firefox Developer Edition**
+   (`brew install --cask firefox@developer-edition`); release Firefox
+   won't take its unsigned add-ons. Restart it. `about:policies` should
+   list `ExtensionSettings` and `Preferences`, and the store's extensions
+   appear in `about:addons`. For GlobalOS, click its toolbar icon, then
+   **Allow user scripts…**.
 
 **To remove:** delete the profile in the same pane; Chrome and Firefox
 drop its extensions.
 
-**Firefox without the profile:** download the `.xpi` from the store's
-page and open it in Firefox; it updates itself from the store.
+**Firefox without the profile:** in Developer Edition, set
+`xpinstall.signatures.required` to false in `about:config`, then download
+the `.xpi` from the store's page and open it in Firefox; it updates itself
+from the store. The profile does the same, and locks it.

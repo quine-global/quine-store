@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
 # Packs an extension's Firefox edition into the store:
-# extensions/<name>/<name>.xpi, signed by Mozilla, and the updates.json
-# Firefox checks for new versions.
+# extensions/<name>/<name>.xpi and the updates.json Firefox checks for new
+# versions.
 #
-#   AMO_JWT_ISSUER=… AMO_JWT_SECRET=… tools/pack-xpi.sh <name> <extension checkout>
+#   tools/pack-xpi.sh <name> <extension checkout>
 #
 # The checkout's manifest.firefox.json, a JSON merge patch (RFC 7386) over
 # its manifest.json, makes the Firefox manifest; it names the add-on's ID
 # (browser_specific_settings.gecko.id), which fixes which add-on it is.
 #
-# Release Firefox runs only add-ons Mozilla signed. web-ext sends this one
-# to addons.mozilla.org as unlisted (signed, not listed in their store;
-# reviewed automatically, usually in minutes) and fetches the signed .xpi.
-# AMO signs each version once: Firefox only updates to a higher version
-# anyway. The AMO_JWT_* pair is an AMO API key (README, Firefox).
+# The .xpi is unsigned: nothing goes to Mozilla. Release Firefox refuses
+# it; Developer Edition, Nightly and ESR take it with
+# xpinstall.signatures.required off (INSTALL.md).
 set -euo pipefail
 name=$1 src=$2
 here=$(cd "$(dirname "$0")/.." && pwd)
 base="https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/$name"
-: "${AMO_JWT_ISSUER:?}" "${AMO_JWT_SECRET:?}"
-command -v npx >/dev/null || { echo "$name: Firefox needs node (npx) to sign" >&2; exit 1; }
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -51,10 +47,17 @@ print(gecko["id"], m["version"])
 PY
 )
 
-npx --yes web-ext@10 sign --channel=unlisted --source-dir "$work/ext" \
-  --artifacts-dir "$work/signed" --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" >&2
-xpi=$(find "$work/signed" -name '*.xpi' | head -1)
-[ -n "$xpi" ] || { echo "$name: AMO returned no signed .xpi" >&2; exit 1; }
+# Sorted, with fixed times: the same files make the same .xpi.
+xpi=$work/$name.xpi
+python3 - "$work/ext" "$xpi" <<'PY'
+import pathlib, sys, zipfile
+src, out = pathlib.Path(sys.argv[1]), sys.argv[2]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(p for p in src.rglob("*") if p.is_file()):
+        info = zipfile.ZipInfo(f.relative_to(src).as_posix(), (1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        z.writestr(info, f.read_bytes())
+PY
 
 out="$here/extensions/$name"
 mkdir -p "$out"

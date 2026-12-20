@@ -1,12 +1,12 @@
 # quine-store
 
-Quine's extension store, for Chrome and Firefox. Chrome installs
-extensions from outside the Chrome Web Store only when policy allows it,
-and Firefox only those Mozilla signed, so the store is two things: the
-extensions, served from
-[git.quineglobal.com](https://git.quineglobal.com/quine-global/quine-store.git)
-(the Firefox ones signed through addons.mozilla.org, but not listed there),
-and a macOS profile with the browsers' policy that installs them.
+Quine's extension store, for Chrome and Firefox Developer Edition.
+Chrome installs extensions from outside the Chrome Web Store only when
+policy allows it, and Firefox only those Mozilla signed, so the store is
+two things: the extensions, served from
+[git.quineglobal.com](https://git.quineglobal.com/quine-global/quine-store.git),
+and a macOS profile with the browsers' policy that trusts this store and
+installs them. Nothing goes through Mozilla or Google.
 
 ## The store
 
@@ -14,11 +14,10 @@ and a macOS profile with the browsers' policy that installs them.
 |---|---|---|---|
 | GlobalOS (`qglobal`) | Mounts URLs of userscripts signed by authorities you trust | [Chrome](https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/qglobal.crx?raw=true) · [Firefox](https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/qglobal.xpi?raw=true) | [quine-global/qglobal](https://forge.in.quineglobal.com/quine-global/qglobal) |
 
-**Chrome** works once the profile is in place ([INSTALL.md](INSTALL.md));
-Chrome asks before adding it. **Firefox** needs no profile: the link
-downloads the `.xpi`; open it in Firefox (drag it onto a window, or
-**File → Open File…**) and Firefox asks before adding it. It updates
-itself either way. This page is the store: Chrome itself can't
+The links work once the profile is in place ([INSTALL.md](INSTALL.md));
+Chrome asks before adding an extension. The Firefox one downloads the
+`.xpi`: open it in Firefox Developer Edition (drag it onto a window) and
+it asks before adding it. Either way it updates itself from here. This page is the store: Chrome itself can't
 search or list one other than its own. Its address, for a bookmark:
 [git.quineglobal.com/quine-global/quine-store.git/about](https://git.quineglobal.com/quine-global/quine-store.git/about).
 
@@ -41,16 +40,17 @@ which Chrome polls for a newer version; and, if it has a Firefox edition,
 from `https://git.quineglobal.com/quine-global/quine-store.git/*`, so
 the links above work, and installs the extensions marked `installed` in
 [`extensions.txt`](extensions.txt) without asking (Chrome keeps them
-updated; they can be turned off but not removed). Its Firefox policy
-installs the Firefox editions of those the same way. Removing the profile
+updated; they can be turned off but not removed). Its Firefox
+policy does the same for Firefox Developer Edition (below). Removing the profile
 removes those.
 
 ## Publishing a version
 
 Bump `version` in the extension's `manifest.json` and push it to the
 branch in [`extensions.txt`](extensions.txt). Within the hour, the
-**Publish** workflow packs and signs it (`tools/publish.sh`), for Firefox
-too if it has a `manifest.firefox.json` (`tools/pack-xpi.sh`), commits
+**Publish** workflow packs and signs it (`tools/publish.sh`), and packs
+its Firefox edition if it has a `manifest.firefox.json`
+(`tools/pack-xpi.sh`), commits
 `extensions/<name>/`, and git.quineglobal.com serves it a minute or so
 later. Chrome picks it up on its next update check (every few hours;
 **Update** in `chrome://extensions` forces it). **Actions → Publish → Run
@@ -71,22 +71,23 @@ workflow** skips the wait.
 
 ### Firefox
 
-Release Firefox runs only add-ons Mozilla signed, so `tools/pack-xpi.sh`
-uploads each version to addons.mozilla.org as *unlisted* (`web-ext sign
---channel=unlisted`): Mozilla signs it, reviews it automatically (usually
-in minutes), and doesn't list it in their store. The `.xpi` is served from
-here like the `.crx`.
+Firefox checks add-on signatures against Mozilla's root alone, compiled
+in: no setting adds another. Release Firefox can't turn the check off;
+Developer Edition can. So the store's `.xpi`s are unsigned, and the
+profile's Firefox policy, for Developer Edition
+(`org.mozilla.firefoxdeveloperedition`):
 
-That takes an AMO API key: on addons.mozilla.org, signed in as the
-account that owns the store's add-ons, **Tools → Manage API Keys**. Its
-JWT issuer and secret are this repo's secrets `AMO_JWT_ISSUER` and
-`AMO_JWT_SECRET`; one key signs every extension. An add-on's ID (its
-`browser_specific_settings.gecko.id`) belongs to the AMO account that
-first signed it, and fixes which add-on it is, like a `.crx` key.
+- turns off `xpinstall.signatures.required`, locked;
+- lets add-ons install only from this store and addons.mozilla.org;
+- installs the extensions marked `installed`, like Chrome's.
+
+As with Chrome, what's trusted is this store's address, over HTTPS. An
+add-on's ID (`browser_specific_settings.gecko.id` in its
+`manifest.firefox.json`) fixes which add-on it is. Release Firefox, with
+signing on, refuses the store's `.xpi`s and ignores the profile.
 
 By hand, without CI: `tools/pack.sh <name> <checkout> <key.pem>`, and
-`AMO_JWT_ISSUER=… AMO_JWT_SECRET=… tools/pack-xpi.sh <name> <checkout>`
-(Node, for `npx web-ext`).
+`tools/pack-xpi.sh <name> <checkout>`.
 `tools/crx3.py` is the packer (CRX3, standard library and openssl);
 `crx3.py verify <file>` checks a `.crx` and prints its ID.
 

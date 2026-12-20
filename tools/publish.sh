@@ -2,12 +2,10 @@
 # For each extension in extensions.txt: if its source's manifest.json has a
 # higher version than the store's update.xml, pack it (tools/pack.sh); and
 # if the source has a Firefox edition (manifest.firefox.json) and a higher
-# version than the store's updates.json, pack and sign that
-# (tools/pack-xpi.sh). Prints what it packed; the workflow commits it.
+# version than the store's updates.json, pack that (tools/pack-xpi.sh). Prints what it packed; the workflow commits it.
 #
 # Keys come from the environment: CRX_KEY_<NAME> (upper case, - as _),
-# the PEM itself, and for Firefox AMO_JWT_ISSUER and AMO_JWT_SECRET, the
-# store's AMO API key. SOURCE_URL, if set, replaces https://forge.in.quineglobal.com
+# the PEM itself (the Firefox editions are unsigned). SOURCE_URL, if set, replaces https://forge.in.quineglobal.com
 # in the source URLs (CI reaches the forge at localhost).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -42,11 +40,8 @@ while read -r name repo branch _; do
 for a in json.load(open(sys.argv[1]))["addons"].values(): print(a["updates"][-1]["version"])' "$here/extensions/$name/updates.json" 2>/dev/null || true)
   if ! newer "$old" "$new"; then
     echo "$name: $old for Firefox is current"
-  elif [ -z "${AMO_JWT_ISSUER:-}" ] || [ -z "${AMO_JWT_SECRET:-}" ]; then
-    echo "$name: $new for Firefox is newer than ${old:-nothing}, but AMO_JWT_ISSUER and AMO_JWT_SECRET aren't set"
-    status=1
   else
-    "$here/tools/pack-xpi.sh" "$name" "$work/$name" || { echo "$name: $new for Firefox failed to sign"; status=1; }
+    "$here/tools/pack-xpi.sh" "$name" "$work/$name" || { echo "$name: $new for Firefox failed to pack"; status=1; }
   fi
 done <"$here/extensions.txt"
 exit $status

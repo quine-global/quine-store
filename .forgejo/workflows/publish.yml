@@ -23,9 +23,6 @@ jobs:
           TOKEN: ${{ github.token }}
           # One per extension: its signing key, the PEM (README, Keys).
           CRX_KEY_QGLOBAL: ${{ secrets.CRX_KEY_QGLOBAL }}
-          # Firefox editions: the AMO API key that has Mozilla sign them.
-          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           set -euo pipefail
           # The automatic token may push to this repository.

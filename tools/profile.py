@@ -4,8 +4,9 @@ policy that lets Chrome install extensions from this store (its page's
 Install links), and installs the ones marked `installed` in
 extensions.txt (normal_installed: Chrome keeps them updated; they can be
 turned off, not removed). For those with a published Firefox edition
-(extensions/<name>/updates.json), Firefox policy installs that the same
-way.
+(extensions/<name>/updates.json), Firefox Developer Edition policy does
+the same, after turning off Mozilla's signature check: the store's
+.xpis are unsigned (README, Firefox).
 
     tools/profile.py
 
@@ -57,16 +58,22 @@ chrome = {
     "ExtensionInstallSources": [source],
     "ExtensionSettings": {"*": {"install_sources": [source]}, **installed},
 }
-# Firefox reads policy from its macOS preferences domain only when
-# EnterprisePoliciesEnabled is set.
+# Firefox reads policy from its app's macOS preferences domain (Developer
+# Edition's own, not release Firefox's, which can't run unsigned add-ons),
+# and only when EnterprisePoliciesEnabled is set.
 firefox_payload = {
-    "PayloadType": "org.mozilla.firefox",
+    "PayloadType": "org.mozilla.firefoxdeveloperedition",
     "PayloadVersion": 1,
     "PayloadIdentifier": "com.quineglobal.store.firefox",
     "PayloadUUID": "6B0E3A52-8C1F-4F0B-9A55-2D7C4E1A9F02",
-    "PayloadDisplayName": "Firefox: Quine store",
+    "PayloadDisplayName": "Firefox Developer Edition: Quine store",
     "EnterprisePoliciesEnabled": True,
-    "ExtensionSettings": firefox,
+    "Preferences": {"xpinstall.signatures.required": {"Value": False, "Status": "locked"}},
+    "ExtensionSettings": {
+        # With signing off, where add-ons come from is the check.
+        "*": {"install_sources": [source, "https://addons.mozilla.org/*"]},
+        **firefox,
+    },
 }
 browsers = "Chrome and Firefox" if firefox else "Chrome"
 profile = {
@@ -76,10 +83,11 @@ profile = {
     "PayloadUUID": "6B0E3A52-8C1F-4F0B-9A55-2D7C4E1A9F00",
     "PayloadDisplayName": f"Quine store for {browsers}",
     "PayloadDescription": (
-        "Lets Chrome install extensions from Quine's store "
+        "Lets Chrome" + (" and Firefox Developer Edition" if firefox else "")
+        + " install extensions from Quine's store "
         "(git.quineglobal.com/quine-global/quine-store), and installs "
         + (", ".join(marked) or "none of them")
-        + (" in Chrome, and " + ", ".join(firefox_names) + " in Firefox" if firefox else "")
+        + (" in Chrome, and " + ", ".join(firefox_names) + " in Firefox Developer Edition" if firefox else "")
         + "."
     ),
     "PayloadOrganization": "Quine",

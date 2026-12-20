@@ -1,6 +1,6 @@
 # Packs and commits a new version of each extension in extensions.txt whose
-# source has a higher manifest.json "version" than the store's
-# (tools/publish.sh). Hourly, by hand, and when the list or the tools change.
+# source has a higher manifest.json "version" than the store's, for Chrome
+# and, where it has one, Firefox (tools/publish.sh). Hourly, by hand, and when the list or the tools change.
 name: Publish
 on:
   schedule:
@@ -23,6 +23,9 @@ jobs:
           TOKEN: ${{ github.token }}
           # One per extension: its signing key, the PEM (README, Keys).
           CRX_KEY_QGLOBAL: ${{ secrets.CRX_KEY_QGLOBAL }}
+          # Firefox editions: the AMO API key that has Mozilla sign them.
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           set -euo pipefail
           # The automatic token may push to this repository.
@@ -40,7 +43,7 @@ jobs:
           if [ -n "$(git status --porcelain extensions)" ]; then
             git add extensions
             git -c user.name='quine-store' -c user.email='quine-store@forge.in.quineglobal.com' \
-              commit -q -m "Publish $(grep -E '^[a-z0-9-]+ [0-9.]+, id' ../published.txt | cut -d, -f1 | paste -sd, - | sed 's/,/, /g')"
+              commit -q -m "Publish $(grep -E '^[a-z0-9-]+ [0-9.]+( for Firefox)?, id' ../published.txt | cut -d, -f1 | paste -sd, - | sed 's/,/, /g')"
             git push -q origin HEAD:main
           fi
           exit $status

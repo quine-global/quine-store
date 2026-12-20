@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "globalos@quineglobal.com": {
+      "updates": [
+        {
+          "version": "0.2.0",
+          "update_link": "https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/qglobal.xpi?raw=true",
+          "update_hash": "sha256:aa5262d2c62eabef8cca2811cda8d8d595e8c968be80380a1741c864e4f60369"
+        }
+      ]
+    }
+  }
+}

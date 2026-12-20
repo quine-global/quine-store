@@ -37,11 +37,53 @@
 			<key>PayloadVersion</key>
 			<integer>1</integer>
 		</dict>
+		<dict>
+			<key>EnterprisePoliciesEnabled</key>
+			<true/>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>*</key>
+				<dict>
+					<key>install_sources</key>
+					<array>
+						<string>https://git.quineglobal.com/quine-global/quine-store.git/*</string>
+						<string>https://addons.mozilla.org/*</string>
+					</array>
+				</dict>
+				<key>globalos@quineglobal.com</key>
+				<dict>
+					<key>install_url</key>
+					<string>https://git.quineglobal.com/quine-global/quine-store.git/tree/extensions/qglobal/qglobal.xpi?raw=true</string>
+					<key>installation_mode</key>
+					<string>normal_installed</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Firefox Developer Edition: Quine store</string>
+			<key>PayloadIdentifier</key>
+			<string>com.quineglobal.store.firefox</string>
+			<key>PayloadType</key>
+			<string>org.mozilla.firefoxdeveloperedition</string>
+			<key>PayloadUUID</key>
+			<string>6B0E3A52-8C1F-4F0B-9A55-2D7C4E1A9F02</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Preferences</key>
+			<dict>
+				<key>xpinstall.signatures.required</key>
+				<dict>
+					<key>Status</key>
+					<string>locked</string>
+					<key>Value</key>
+					<false/>
+				</dict>
+			</dict>
+		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>Lets Chrome install extensions from Quine's store (git.quineglobal.com/quine-global/quine-store), and installs qglobal.</string>
+	<string>Lets Chrome and Firefox Developer Edition install extensions from Quine's store (git.quineglobal.com/quine-global/quine-store), and installs qglobal in Chrome, and qglobal in Firefox Developer Edition.</string>
 	<key>PayloadDisplayName</key>
-	<string>Quine store for Chrome</string>
+	<string>Quine store for Chrome and Firefox</string>
 	<key>PayloadIdentifier</key>
 	<string>com.quineglobal.store</string>
 	<key>PayloadOrganization</key>
